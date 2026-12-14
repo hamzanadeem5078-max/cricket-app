@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Cricket desk{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+<script src="{{ url_for('static', filename='interaction.js') }}" defer></script></head>
+<body class="{{ 'landing' if nav == 'home' }}">
+<aside><a class="brand" href="{{ url_for('home') }}"><span class="logo">C</span><span>Cricket desk<small>SCORING WORKSPACE</small></span></a><div class="demo">{% if connected %}<strong>Local scoring</strong><small>Changes saved to SQLite</small>{% else %}<strong>Demo mode</strong><small>Synthetic data &middot; resets when the app restarts.</small>{% endif %}</div></aside>
+<main>
+{% if nav == 'home' %}<div class="welcome"><div class="topline">YOUR CRICKET WORKSPACE</div><h1>The Stat Station</h1><p>Find what you need below.</p></div>{% endif %}
+<nav class="hub-nav" aria-label="Main navigation">
+{% for key, label, endpoint, description, number in [('leaderboards','Leaderboard','rankings','Season runs and wickets rankings','01'),('players','Players','players','Find, add or deactivate players','02'),('seasons','Seasons','season_search','Explore season and player statistics','03')] %}
+<a class="hub-card {{ 'selected' if nav == key }}" href="{{ url_for(endpoint) }}" {% if nav == key %}aria-current="page"{% endif %}><span class="hub-number">{{ number }}</span><strong>{{ label }}</strong><small>{{ description }}</small><span class="hub-arrow" aria-hidden="true">&rarr;</span></a>
+{% endfor %}
+</nav>
+{% block content %}{% endblock %}
+<footer>{% if connected %}Local scoring API{% else %}Local demo &middot; Not connected to a scoring API{% endif %}</footer></main></body></html>

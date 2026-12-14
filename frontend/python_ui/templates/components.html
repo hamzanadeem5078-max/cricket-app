@@ -1,0 +1,4 @@
+{% macro season_picker(selected, seasons) %}
+<form class="controls" method="get"><label for="season">Season</label><select id="season" name="season">{% for s in seasons %}<option {{ 'selected' if s == selected }}>{{ s }}</option>{% endfor %}</select>{{ caller() if caller is defined }}<button class="secondary">Apply</button></form>
+{% endmacro %}
+{% macro status(active) %}<span class="status {{ 'muted' if not active }}">{{ 'Active' if active else 'Inactive' }}</span>{% endmacro %}

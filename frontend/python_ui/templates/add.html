@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}
+<a href="{{ url_for('players') }}">← All players</a><header><div><h1>Add player</h1><p>Create a roster entry.</p></div></header>
+<section class="panel editor"><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">{% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}<label for="name">Player name</label><input id="name" name="name" value="{{ name }}" maxlength="100"><label for="role">Role</label><select id="role" name="role">{% for r in ['Batter','Bowler','All-rounder','Wicketkeeper'] %}<option {{ 'selected' if r == role }}>{{ r }}</option>{% endfor %}</select><div class="controls"><button>Add player</button><a class="button secondary" href="{{ url_for('players') }}">Cancel</a></div></form></section>
+{% endblock %}

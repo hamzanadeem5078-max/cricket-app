@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Score editor · Cricket desk{% endblock %}
+{% block content %}
+<a href="{{ url_for('profile', player_id=player.id,season=selected) }}">← Player profile</a>
+<header><div><h1>{{ 'Recorded score' if locked else 'Edit match score' }}</h1><p>{{ player.name }} · {{ selected }} season</p></div></header>
+<section class="panel editor"><h2>{{ match.name }}</h2><p>{{ match.date }} · {{ 'Finalized' if match.locked else 'Open match' }}</p>
+{% if locked %}<div class="notice">Editing is locked because {{ 'the match is finalized' if match.locked else 'the player is inactive' }}.</div><div class="stats"><div><small>Runs</small><strong>{{ values.runs or '—' }}</strong></div><div><small>Wickets</small><strong>{{ values.wickets or '—' }}</strong></div></div>{% else %}
+<form method="post" data-save><input type="hidden" name="csrf" value="{{ csrf }}">
+{% if failure %}<p role="alert" class="error">{{ failure }}</p>{% endif %}
+<div class="fields">{% for field in ['runs','wickets'] %}<div><label for="{{ field }}">{{ field|capitalize }}</label><input id="{{ field }}" name="{{ field }}" inputmode="numeric" value="{{ values[field] }}" maxlength="4" aria-describedby="{{ field }}-hint" {% if errors[field] %}aria-invalid="true"{% endif %}><small id="{{ field }}-hint" class="{{ 'error' if errors[field] }}">{{ errors[field] or ('Whole number, 0–9999' if field == 'runs' else 'Whole number, 0–10') }}</small></div>{% endfor %}</div>
+{% if not connected %}<label class="check"><input type="checkbox" name="simulate_failure"> Simulate a failed save (demo QA)</label>{% endif %}
+<div class="controls"><button data-submit>Save score</button><a class="button secondary" href="{{ url_for('profile',player_id=player.id,season=selected) }}">Cancel</a></div>
+</form>{% endif %}</section>
+{% if connected and not match.locked %}
+<details class="panel"><summary>Finalize match</summary>
+<form method="post" action="{{ url_for('finalize', match_id=match.id) }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label class="check"><input type="checkbox" name="confirm" value="yes" required> Permanently lock scores for all players in {{ match.name }}</label>
+<button class="secondary">Confirm finalization</button>
+</form></details>{% endif %}
+{% endblock %}

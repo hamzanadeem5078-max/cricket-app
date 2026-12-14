@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Leaderboard | Cricket desk{% endblock %}
+{% block content %}
+<header><div><h1>Season leaderboard</h1><p>Choose a season and ranking type.</p></div></header>
+<section class="panel"><form method="get" class="search filter-grid">
+<div><label for="season">Season</label><select name="season" id="season">{% for s in seasons %}<option {{ 'selected' if s == selected }}>{{ s }}</option>{% endfor %}</select></div>
+<div><label for="metric">Leaderboard type</label><select id="metric" name="metric"><option value="runs" {{ 'selected' if metric == 'runs' }}>Most runs</option><option value="wickets" {{ 'selected' if metric == 'wickets' }}>Most wickets</option></select></div><button>View leaderboard</button></form>
+<div class="ranking-heading"><h2>{{ 'Runs' if metric == 'runs' else 'Wickets' }} leaderboard &middot; {{ selected }}</h2></div>
+{% if rows %}<div class="table-wrap"><table class="leader-table"><thead><tr><th class="rank">Rank</th><th>Player</th><th class="num accent">{{ metric|capitalize }}</th></tr></thead><tbody>{% for rank, player, score, count in rows %}<tr><td class="rank">{{ rank }}</td><td><a class="player-name" href="{{ url_for('profile',player_id=player.id,season=selected) }}">{{ player.name }}</a></td><td class="num accent">{{ score.runs if metric == 'runs' else score.wickets }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty"><h2>No scores this season</h2><p>Select a different season to see rankings.</p></div>{% endif %}</section><p class="note">Equal totals share rank (1, 1, 3), with names ordered alphabetically within ties.</p>
+{% endblock %}

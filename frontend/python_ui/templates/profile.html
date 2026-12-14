@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% from 'components.html' import season_picker, status %}
+{% block title %}{{ player.name }} · Cricket desk{% endblock %}
+{% block content %}
+<a href="{{ url_for('players') }}">← All players</a>
+<header><div><h1>{{ player.name }}</h1><p>{{ player.role }} · {{ status(player.active) }}</p></div>{% if player.active %}<form action="{{ url_for('deactivate', player_id=player.id) }}" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Deactivate player</button></form>{% endif %}</header>
+{{ season_picker(selected, seasons) }}
+{% if saved %}<div role="status" class="success">Score saved. Season totals and rankings updated.</div>{% endif %}
+<section class="panel stats {{ 'updated' if saved }}"><div><small>Season runs</small><strong>{{ score.runs }}</strong></div><div><small>Season wickets</small><strong>{{ score.wickets }}</strong></div><div><small>Matches scored</small><strong>{{ count }}</strong></div></section>
+<div class="section-heading"><h2>Match history</h2><a href="{{ url_for('rankings', season=selected) }}">Season leaderboard →</a></div>
+<section class="panel">{% if history %}<div class="table-wrap"><table><thead><tr><th>Match</th><th>Status</th><th class="num">Runs</th><th class="num">Wickets</th><th>Action</th></tr></thead><tbody>{% for match, stat in history %}<tr><td><strong>{{ match.name }}</strong><small>{{ match.date }}</small></td><td>{{ 'Finalized' if match.locked else 'Open' }}</td><td class="num">{{ stat.runs if stat else '—' }}</td><td class="num">{{ stat.wickets if stat else '—' }}</td><td><a class="button {{ 'secondary' if match.locked or not player.active }}" href="{{ url_for('edit_score', player_id=player.id,match_id=match.id,season=selected) }}">{{ 'View score' if match.locked or not player.active else ('Edit score' if stat else 'Enter score') }}</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty">No matches in this season.</div>{% endif %}</section>
+{% endblock %}

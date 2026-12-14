@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Seasons | Cricket desk{% endblock %}
+{% block content %}
+<header><div><h1>Seasons</h1><p>Choose a season to view its player statistics, or narrow your search to a specific player.</p></div>{% if connected %}<a class="button" href="{{ url_for('add_match') }}">+ Add match</a>{% endif %}</header>
+<section class="panel">
+<form class="search filter-grid" method="get">
+<div><label for="season">Search season</label><select name="season" id="season">{% for s in seasons %}<option {{ 'selected' if s == selected }}>{{ s }}</option>{% endfor %}</select></div>
+<div><label for="q">Search player (optional)</label><input id="q" name="q" value="{{ query }}" placeholder="Player name" maxlength="100"></div>
+<button>Search</button>
+</form>
+{% if rows %}<div class="table-wrap"><table><thead><tr><th>Player</th><th class="num">Runs</th><th class="num">Wickets</th><th class="num">Matches</th></tr></thead><tbody>{% for player, score, count in rows %}<tr><td><a class="player-name" href="{{ url_for('profile', player_id=player.id, season=selected) }}">{{ player.name }}</a></td><td class="num">{{ score.runs }}</td><td class="num">{{ score.wickets }}</td><td class="num">{{ count }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty"><h2>{{ 'No matching players in this season' if query else 'No scores this season' }}</h2><p>Try another season or player name.</p></div>{% endif %}
+</section>
+{% if matches %}<section class="panel"><h2>{{ selected }} matches</h2>
+<p>Open a <a href="{{ url_for('players') }}">player profile</a> and select this season to record scores.</p>
+{% for match in matches %}<p><strong>{{ match.name }}</strong> &middot; {{ match.date }} &middot; {{ 'Finalized' if match.locked else 'Open' }}</p>{% endfor %}
+</section>{% endif %}
+{% endblock %}
